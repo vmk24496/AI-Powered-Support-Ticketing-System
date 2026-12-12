@@ -5,6 +5,7 @@ export const MESSAGES = {
     ALL_MANDATORY_FIELDS: 'Please fill all the mandatory fields',
     INVALID_CREDENTIALS: 'Invalid Credentials',
     ACCOUNT_INACTIVE: 'Account is Inactive',
+    TOO_MANY_REQUESTS: 'Too many attempts, try again later',
 
     // JWT
     ACCESS_DENIED: 'Access Denied',
@@ -14,7 +15,8 @@ export const MESSAGES = {
     ACCESS_DENIED_UNAUTHORIZED_NOTOKEN: 'Access Denied, Unauthorized, No token found',
     USER_NOT_FOUND_INACTIVE: 'User not found or inactive',
     TOKEN_INVALID_EXPIRED: 'Token invalid or expired',
-
+    REFRESH_TOKEN_INVALID: 'Refresh token invalid',
+    REFRESH_TOKEN_SUCCESS: 'Refresh token success',
 
     // Register
     EMAIL_ALREADY_REGISTERED: 'Email is already registered',
@@ -24,9 +26,11 @@ export const MESSAGES = {
 
     // Login
     USER_NOT_FOUND: 'User not found',
-    LOGIN_FAILED: 'Login failed',
+    ACCOUNT_DEACTIVATED: 'User account is deactivated',
     LOGIN_SUCCESS: 'Login success',
-
+    LOGIN_FAILED: 'Login failed',
+    LOGOUT_SUCCESS: 'Logout success',
+    LOGOUT_FAILED: 'Logout failed',
 
     // User feature
     USERS_RETERIVED_SUCCESS: 'Users reterived success',

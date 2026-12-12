@@ -9,7 +9,7 @@ export const authHandler = (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
 
-        if (!authHeader && !authHeader?.startWith('Bearer ')) {
+        if (!authHeader || !authHeader.startsWith('Bearer ')) {
             throw sendError(HTTP_STATUSCODE.UNAUTHORIZED, MESSAGES.ACCESS_DENIED_UNAUTHORIZED_NOTOKEN);
         }
 

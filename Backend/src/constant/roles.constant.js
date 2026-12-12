@@ -1,9 +1,8 @@
 export const ROLES = {
-    ADMIN: 'admin',
-    LEAD: 'lead',
-    AGENT: 'agent',
     CUSTOMER: 'customer',
-    EMPLOYEE: 'employee'
+    AGENT: 'agent',
+    LEAD: 'lead',
+    ADMIN: 'admin',
 }
 
 export const ROLE_VALUES = Object.values(ROLES);
