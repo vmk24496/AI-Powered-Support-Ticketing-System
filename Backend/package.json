@@ -1,0 +1,24 @@
+{
+  "name": "ai_support_ticketing_system",
+  "version": "1.0.0",
+  "description": "AI Powered Supporting Ticketing System",
+  "license": "ISC",
+  "author": "Manoj Kumar",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "server": "node server.js"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.4",
+    "multer": "^2.5.0"
+  }
+}
