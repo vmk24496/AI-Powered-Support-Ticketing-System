@@ -6,4 +6,6 @@ import { Component } from '@angular/core';
   styles: ``,
   templateUrl: './footer-component.html',
 })
-export class FooterComponent {}
+export class FooterComponent {
+  protected readonly year = new Date().getFullYear();
+}

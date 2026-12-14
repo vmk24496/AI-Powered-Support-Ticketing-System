@@ -1,1 +1,29 @@
-<p>header-component works!</p>
+<mat-toolbar class="sticky top-0 z-10 !bg-white !text-slate-900 border-b border-slate-200">
+  <button mat-icon-button type="button" aria-label="Toggle menu" (click)="menuToggle.emit()">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <span class="ml-2 text-lg font-semibold lg:hidden">Ticket Desk</span>
+  <span class="flex-1"></span>
+
+  <button mat-button type="button" [matMenuTriggerFor]="userMenu">
+    <span class="flex items-center gap-2">
+      <span class="grid h-8 w-8 place-items-center rounded-full bg-indigo-600 text-sm font-medium text-white">
+        {{ initial() }}
+      </span>
+      <span class="hidden sm:flex flex-col items-start leading-tight">
+        <span class="text-sm font-medium">{{ auth.user()?.username }}</span>
+        <span class="text-xs capitalize text-slate-500">{{ auth.role() }}</span>
+      </span>
+      <mat-icon>arrow_drop_down</mat-icon>
+    </span>
+  </button>
+
+  <mat-menu #userMenu="matMenu" xPosition="before">
+    <div class="px-4 py-2 text-sm text-slate-500">{{ auth.user()?.email }}</div>
+    <button mat-menu-item type="button" (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Logout</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>

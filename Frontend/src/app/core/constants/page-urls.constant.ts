@@ -1,9 +1,21 @@
-export const PAGE_URLS = {
-    AUTH: {
-        AUTH: 'auth',
-        LOGIN: 'login',
-        REGISTER: 'register',
-        FORGOT_PASSWORD: 'forgot-password'
-    },
+export const PAGE_URL = {
+  AUTH: {
+    LOGIN: 'auth/login',
+    REGISTER: 'auth/register',
+    FORGOT_PASSWORD: 'auth/forgot-password',
+  },
 
-}
+  ERRORS: {
+    UNAUTHORIZED: 'unauthorized',
+  },
+
+  HOME: {
+    DASHBOARD: 'dashboard',
+  },
+
+  TICKETS: {
+    LIST: 'tickets',
+    CREATE: 'tickets/new'
+  },
+
+} as const;

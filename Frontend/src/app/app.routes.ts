@@ -1,10 +1,26 @@
 import { Routes } from '@angular/router';
-import { PAGE_URLS } from './core/constants/page-urls.constant';
+
+import { authGuard, guestGuard } from '@core/guards/auth-guard';
+import { PAGE_URL } from '@core/constants/page-urls.constant';
+import { AppLayoutComponent } from './app-layout/app-layout-component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: PAGE_URLS.AUTH.AUTH, pathMatch: 'full' },
   {
     path: '',
-    loadChildren: () => import('./core/auth/auth.routes').then((r) => r.AUTH_ROUTES),
+    canActivate: [guestGuard],
+    loadChildren: () => import('./core/auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
+  {
+    path: '',
+    component: AppLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', redirectTo: PAGE_URL.HOME.DASHBOARD, pathMatch: 'full'},
+      {
+        path: PAGE_URL.HOME.DASHBOARD,
+        loadComponent: () => import('./features/dashboard/pages/dashboard/dashboard-component').then((m) => m.DashboardComponent)
+      },
+    ],
+  },
+  { path: '**', redirectTo: PAGE_URL.AUTH.LOGIN },
 ];
