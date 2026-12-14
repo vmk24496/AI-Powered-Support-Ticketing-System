@@ -1,0 +1,22 @@
+<div class="flex h-full flex-col">
+  <div class="flex h-16 items-center gap-2 border-b border-slate-200 px-4">
+    <mat-icon class="text-indigo-600">support_agent</mat-icon>
+    <span class="text-lg font-semibold">Ticket Desk</span>
+  </div>
+
+  <mat-nav-list class="!pt-2">
+    @for (item of items(); track item.link) {
+      <a
+        mat-list-item
+        [routerLink]="item.link"
+        routerLinkActive
+        #rla="routerLinkActive"
+        [activated]="rla.isActive"
+        (click)="navigated.emit()"
+      >
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        <span matListItemTitle>{{ item.label }}</span>
+      </a>
+    }
+  </mat-nav-list>
+</div>

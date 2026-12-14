@@ -1,0 +1,20 @@
+<mat-sidenav-container class="h-screen bg-slate-50">
+  <mat-sidenav
+    class="w-64 border-r border-slate-200"
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="opened()"
+    (openedChange)="opened.set($event)"
+  >
+    <app-sidenav-component (navigated)="onNavigated()" />
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <div class="flex min-h-full flex-col">
+      <app-header-component (menuToggle)="toggle()" />
+      <main class="flex-1 p-4 md:p-6">
+        <router-outlet />
+      </main>
+      <app-footer-component />
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>
