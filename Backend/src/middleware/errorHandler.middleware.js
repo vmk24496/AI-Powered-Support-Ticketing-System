@@ -4,22 +4,25 @@ import { HTTP_STATUSCODE } from "../constant/http_statuscode.constant.js";
 
 export const errorHandler = (error, req, res, next) => {
     if (res.headersSent) return next(error);
-    
-    let statusCode = error.statusCode || HTTP_STATUSCODE.INTERNAL_SERVER_ERROR;
-    let errorMessage = error.message || MESSAGES.INTERNAL_SERVER_ERROR;
 
-    // display custom messages from mongoose ValidationError
+    let statusCode = error.statusCode || HTTP_STATUSCODE.INTERNAL_SERVER_ERROR;
+    let errorMessage = error.message || MESSAGES.INTERNAL_SERVER_ERROR; 
+
+    // To display error messages from mongoose validators
     if (error.name === 'ValidationError') {
         statusCode = HTTP_STATUSCODE.BAD_REQUEST;
-        errorMessage = Object.values(error.errors).map((err) => err.message).join(', ');
-    } else if (error.code === 11000) {
+        errorMessage = Object.values(error.errors).map((err) => err.message).join(', ')
+    } 
+    
+    // In production, 500 errors shouldn't leak internal messages. so add mongo duplicate-key (11000) and CastError
+    if (error.code === 11000) {
         statusCode = HTTP_STATUSCODE.CONFLICT;
         errorMessage = `${Object.keys(error.keyValue || {}).join(', ')} already exists`;
-    } else if (error.name === 'CastError') {
+    } else if(error.name === 'CastError'){
         statusCode = HTTP_STATUSCODE.BAD_REQUEST;
-        errorMessage = `Invalid ${error.path}`;
+        errorMessage = `Invalid ${err.path}`;
     }
-    
+
     if(statusCode >= 500) {
         console.error(error);
         if (ENV.NODE_ENV === 'production') {
@@ -32,7 +35,7 @@ export const errorHandler = (error, req, res, next) => {
             status: {
                 status: MESSAGES.ERROR,
                 statusCode: statusCode,
-                customMessage: error.customMessage || errorMessage
+                customMessage: error.customMessage || ''  // error messages from controller
             },
             errorMessage: errorMessage
         });

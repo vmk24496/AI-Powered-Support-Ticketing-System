@@ -1,5 +1,5 @@
-export const sendError = (statusCode, message, customMessage) => {
-    const error = new Error(message);
+export const sendError = (statusCode, errorMessage, customMessage) => {
+    const error = new Error(errorMessage);
     error.statusCode = statusCode;
 
     if (customMessage) {

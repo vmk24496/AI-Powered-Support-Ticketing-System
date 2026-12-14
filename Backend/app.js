@@ -23,7 +23,7 @@ app.use(express.json({limit: '1mb'}));
 app.use(cookieParser());
 
 if (ENV.NODE_ENV !== 'production') {
-    app.use(morgan('dev')); //logs the methods and api path
+    app.use(morgan('development')); //logs the methods and api path
 }
 
 
@@ -34,5 +34,5 @@ app.use('/api/auth', authRoutes);
 app.use(routeNotFound)
 app.use(errorHandler);
 
-
+ 
 export default app;

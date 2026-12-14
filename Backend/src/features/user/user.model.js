@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import bcrypt from 'bcryptjs';
 
 import { ROLE_VALUES, ROLES } from "../../constant/roles.constant.js";
+import { maxLength } from "zod";
 
 const userSchema = new mongoose.Schema(
     {
@@ -9,8 +10,8 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: [true, 'Username is required'],
             trim: true,
-            minLength: [3, 'Username must be at least 3 characters'],
-            maxLength: [100, 'Username must be at most 100 characters'],
+            minLength: 2,
+            maxLength: 50
         },
         email: {
             type: String,
@@ -18,21 +19,19 @@ const userSchema = new mongoose.Schema(
             unique: true,
             trim: true,
             lowercase: true,
-            match: [/^\S+@\S+\.\S+$/, 'Invalid email format']
         },
         password: {
             type: String,
             required: [true, 'Password is required'],
             minLength: 8,
+            maxLength: 60,
             select: false // excludes password from query results by default
         },
         phone: {
             type: String,
-            required: false,
+            required: [true, 'Password is required'],
             trim: true,
-            minLength: [10, 'Phone number should be minimun 10 characters'],
-            maxLength: [10, 'Phone number should be maximum 10 characters'],
-            match: [/^\d{10}$/, 'Invalid Phone Number'],
+            minLength: 10
         },
         role: {
             type: String,

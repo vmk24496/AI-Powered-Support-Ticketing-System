@@ -6,7 +6,7 @@ dotenv.configDotenv();
 export const ENV = {
     CLIENT_URL: process.env.CLIENT_URL,
     PORT: process.env.PORT || 3000,
-    NODE_ENV: process.env.NODE_ENV || 'dev',
+    NODE_ENV: process.env.NODE_ENV || 'development',
 
     MONGO_DB_URL: process.env.MONGO_DB_URL,
 

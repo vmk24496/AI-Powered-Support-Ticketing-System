@@ -10,11 +10,11 @@ export const authHandler = (req, res, next) => {
         const authHeader = req.headers.authorization;
 
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            throw sendError(HTTP_STATUSCODE.UNAUTHORIZED, MESSAGES.ACCESS_DENIED_UNAUTHORIZED_NOTOKEN);
+            throw sendError(HTTP_STATUSCODE.UNAUTHORIZED, MESSAGES.ACCESS_DENIED_UNAUTHORIZED_NOTOKEN, MESSAGES.UNAUTHORIZED);
         }
 
         const token = authHeader.split(' ')[1];
-        const decode = jwt.verify(token, ENV.JWT_SECRET_KEY)
+        const decode = jwt.verify(token, ENV.JWT_SECRET_KEY);
 
         req.user = {
             id: decode.id,

@@ -8,7 +8,7 @@ import { generateRefreshToken, hashToken, REFRESH_TOKEN_TIL_MS, signAccessToken 
 import refreshTokenModel from '../refresh-token/refreshToken.model.js';
 
 const toUserDataTransferObj = (user) => ({
-    id: user._id,
+    userId: user._id,
     username: user.username,
     email: user.email,
     phone: user.phone,
@@ -19,10 +19,11 @@ const toUserDataTransferObj = (user) => ({
     updatedAt: user.updatedAt
 });
 
-const issueTokens = async (user, meta = {}) => {
+const generateTokens = async (user, meta = {}) => {
     const refreshToken = generateRefreshToken();
+
     await refreshTokenModel.create({
-        user: user._id,
+        userId: user._id,
         tokenHash: hashToken(refreshToken),
         expiresAt: new Date(Date.now() + REFRESH_TOKEN_TIL_MS),
         userAgent: meta.userAgent,
@@ -32,8 +33,7 @@ const issueTokens = async (user, meta = {}) => {
     return { accessToken: signAccessToken(user), refreshToken };
 }
 
-// ------------------------------------------------------------------------------------------------
-
+// User registration service
 export const register = async (req) => {
     const { username, email, password, phone } = req.body;
 
@@ -44,41 +44,39 @@ export const register = async (req) => {
     }
 
     // public registration is always a customer - here password gets hashed via pre-save method written is user model
-    const user = await userModel.create({ username, email, password, phone, role: ROLES.CUSTOMER });
+    const user = await userModel.create({
+        username,
+        email,
+        password,
+        phone,
+        role: ROLES.CUSTOMER
+    });
 
     return toUserDataTransferObj(user);
 }
 
-// ------------------------------------------------------------------------------------------------
-
+// User login service
 export const login = async ({ email, password }, meta) => {
+
     // check if user exists
     const user = await userModel.findOne({ email }).select('+password');
-    if (!user) {
-        throw sendError(HTTP_STATUSCODE.NOT_FOUND, MESSAGES.USER_NOT_FOUND);
-    }
+    if (!user) { throw sendError(HTTP_STATUSCODE.NOT_FOUND, MESSAGES.USER_NOT_FOUND); }
 
     // check password match
     const isMatch = await user.comparePassword(password);
-    if (!isMatch) {
-        throw sendError(HTTP_STATUSCODE.UNAUTHORIZED, MESSAGES.INVALID_CREDENTIALS);
-    }
+    if (!isMatch) { throw sendError(HTTP_STATUSCODE.UNAUTHORIZED, MESSAGES.INVALID_CREDENTIALS); }
 
     // check user is active
-    if (!user.isActive) {
-        throw sendError(HTTP_STATUSCODE.FORBIDDEN, MESSAGES.ACCOUNT_DEACTIVATED);
-    }
+    if (!user.isActive) { throw sendError(HTTP_STATUSCODE.FORBIDDEN, MESSAGES.ACCOUNT_DEACTIVATED); }
 
     user.lastLoginAt = new Date();
     await user.save();
 
-    const tokens = await issueTokens(user, meta);
-
+    const tokens = await generateTokens(user, meta);
     return { user: toUserDataTransferObj(user), ...tokens };
 }
 
-// ------------------------------------------------------------------------------------------------
-
+// User token refresh service
 export const refresh = async (rawToken, meta) => {
     if (!rawToken) throw sendError(HTTP_STATUSCODE.UNAUTHORIZED, MESSAGES.REFRESH_TOKEN_INVALID);
 
@@ -86,12 +84,16 @@ export const refresh = async (rawToken, meta) => {
 
     // Atomic rotate: only one request can revoke a valid token
     const stored = await refreshTokenModel.findOneAndUpdate(
-        { tokenHash, revokedAt: null, expiresAt: { $gt: new Date() } },
+        { 
+            tokenHash, 
+            expiresAt: { $gt: new Date() },
+            revokedAt: null, 
+        },
         { revokedAt: new Date() }
     );
 
+    // A revoked token being reused suggests theft, so revoke all sessions of that user
     if (!stored) {
-        // A revoked token being reused suggests theft, so revoke all sessions of that user
         const reused = await refreshTokenModel.findOne({ tokenHash });
         if (reused?.revokedAt) {
             await refreshTokenModel.updateMany({ user: reused.user, revokedAt: null }, { revokedAt: new Date() });
@@ -104,24 +106,23 @@ export const refresh = async (rawToken, meta) => {
         throw sendError(HTTP_STATUSCODE.UNAUTHORIZED, MESSAGES.REFRESH_TOKEN_INVALID);
     }
 
-    const tokens = await issueTokens(user, meta);
+    const tokens = await generateTokens(user, meta);
     return { user: toUserDataTransferObj(user), ...tokens };
 };
 
-// ------------------------------------------------------------------------------------------------
-
+// User logout service
 export const logout = async (rawToken) => {
     if (!rawToken) return;
-    await refreshTokenModel.updateOne(
+
+    const data = await refreshTokenModel.updateOne(
         { tokenHash: hashToken(rawToken), revokedAt: null },
         { revokedAt: new Date() }
     );
 };
 
-// ------------------------------------------------------------------------------------------------
-
+// Get logged in used details
 export const getMe = async (userId) => {
-    
+
     // Check user exists or not
     const user = await userModel.findById(userId);
     if (!user) {
