@@ -101,7 +101,7 @@ export const refresh = async (rawToken, meta) => {
         throw sendError(HTTP_STATUSCODE.UNAUTHORIZED, MESSAGES.REFRESH_TOKEN_INVALID);
     }
 
-    const user = await User.findById(stored.user);
+    const user = await userModel.findById(stored.user);
     if (!user || !user.isActive) {
         throw sendError(HTTP_STATUSCODE.UNAUTHORIZED, MESSAGES.REFRESH_TOKEN_INVALID);
     }
